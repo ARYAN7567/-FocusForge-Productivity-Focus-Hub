@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusForge — Ultimate Productivity & Focus Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --accent: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-light: rgba(99, 102, 241, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --danger: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --radius: 16px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+            --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-light: rgba(79, 70, 229, 0.1);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: rgba(0, 0, 0, 0.08);
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-main);
+            text-decoration: none;
+        }
+
+        .logo i {
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle, .btn-icon {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover, .btn-icon:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        /* Main Layout */
+        .app-container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            flex: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+        }
+
+        /* Sidebar Navigation */
+        sidebar {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            height: fit-content;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+        }
+
+        .nav-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5s;
+            list-style: none;
+            gap: 0.35rem;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .nav-item i {
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-item:hover {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .nav-item.active {
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Quick Stats Card in Sidebar */
+        .sidebar-widget {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid var(--border);
+        }
+
+        .widget-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .widget-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Main Content Area */
+        main {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .tab-content.active {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Card Component */
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .card-title i {
+            color: var(--accent);
+        }
+
+        /* Buttons & Inputs */
+        .btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+            color: var(--text-main);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+        .btn-danger:hover {
+            background: #dc2626;
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3);
+        }
+
+        input, textarea, select {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-light);
+        }
+
+        /* Dashboard Overview Grid */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* 1. Pomodoro Timer Styles */
+        .timer-display {
+            font-size: 4.5rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            text-align: center;
+            color: var(--accent);
+            margin: 1.5rem 0;
+            text-shadow: 0 0 30px var(--accent-light);
+        }
+
+        .timer-modes {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            background: var(--bg-tertiary);
+            padding: 0.4rem;
+            border-radius: 12px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .mode-btn.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        /* 2. Tasks / Kanban Styles */
+        .task-input-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        .task-item {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .task-item.completed span {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .task-left {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            overflow: hidden;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .task-text {
+            word-break: break-all;
+            font-weight: 500;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* 3. Notes / Scratchpad Styles */
+        .notes-container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 1.5rem;
+            min-height: 450px;
+        }
+
+        @media (max-width: 768px) {
+            .notes-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .notes-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            border-right: 1px solid var(--border);
+            padding-right: 1.5rem;
+        }
+
+        .note-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            overflow-y: auto;
+            max-height: 380px;
+        }
+
+        .note-card-item {
+            background: var(--bg-tertiary);
+            padding: 0.85rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .note-card-item:hover {
+            border-color: var(--accent);
+        }
+
+        .note-card-item.active {
+            background: var(--accent-light);
+            border-color: var(--accent);
+        }
+
+        .note-card-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0.25rem;
+        }
+
+        .note-card-preview {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .note-editor {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .note-title-input {
+            font-size: 1.25rem;
+            font-weight: 700;
+            border: none;
+            background: transparent;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+            border-radius: 0;
+        }
+
+        .note-title-input:focus {
+            box-shadow: none;
+            border-color: var(--accent);
+        }
+
+        .note-body-textarea {
+            flex: 1;
+            resize: none;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 1rem;
+            min-height: 300px;
+        }
+
+        /* 4. Ambient Sound Generator Styles */
+        .sound-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .sound-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sound-card.playing {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+
+        .sound-icon {
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        .sound-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .sound-toggle-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-secondary);
+            color: var(--text-main);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .sound-card.playing .sound-toggle-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .sound-slider {
+            width: 100%;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* 5. Quick Links & Tools Styles */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tool-box {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .tool-box h3 {
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tool-box h3 i {
+            color: var(--accent);
+        }
+
+        .char-counter-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Scrollbar custom styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Responsive adjustments */
+        @media(max-width: 768px) {
+            header { padding: 1rem; }
+            .app-container { padding: 1rem; gap: 1rem; }
+            .timer-display { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <!-- Header -->
+    <header>
+        <a href="#" class="logo">
+            <i class="fa-solid fa-bolt"></i>
+            <span>FocusForge</span>
+        </a>
+        <div class="header-actions">
+            <button class="theme-toggle" id="themeToggleBtn" title="Toggle Theme">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- App Container -->
+    <div class="app-container">
+
+        <!-- Sidebar Navigation -->
+        <sidebar>
+            <div>
+                <div class="nav-section-title">Core Tools</div>
+                <ul class="nav-menu">
+                    <li><a class="nav-item active" data-tab="timer"><i class="fa-solid fa-stopwatch"></i> Pomodoro Timer</a></li>
+                    <li><a class="nav-item" data-tab="tasks"><i class="fa-solid fa-list-check"></i> Task Manager</a></li>
+                    <li><a class="nav-item" data-tab="notes"><i class="fa-solid fa-note-sticky"></i> Notes & Scratchpad</a></li>
+                    <li><a class="nav-item" data-tab="ambient"><i class="fa-solid fa-headphones"></i> Ambient Sounds</a></li>
+                    <li><a class="nav-item" data-tab="utilities"><i class="fa-solid fa-toolbox"></i> Quick Utilities</a></li>
+                </ul>
+            </div>
+
+            <div class="sidebar-widget">
+                <div class="widget-title">
+                    <span>Sessions Completed</span>
+                    <i class="fa-solid fa-fire text-warning"></i>
+                </div>
+                <div class="widget-value" id="sessionCount">0</div>
+            </div>
+
+            <div class="sidebar-widget" style="margin-top: -0.75rem;">
+                <div class="widget-title">
+                    <span>Active Tasks</span>
+                    <i class="fa-solid fa-check-double text-success"></i>
+                </div>
+                <div class="widget-value" id="taskStatsCount">0</div>
+            </div>
+        </sidebar>
+
+        <!-- Main Content Panel -->
+        <main>
+
+            <!-- 1. POMODORO TIMER TAB -->
+            <div id="timer" class="tab-content active">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fa-solid fa-stopwatch"></i> Pomodoro Focus Timer</div>
+                        <div class="text-muted" style="font-size: 0.9rem;">Boost your deep work with timed intervals</div>
+                    </div>
+
+                    <div class="timer-modes">
+                        <button class="mode-btn active" data-time="1500" data-mode="pomodoro">Pomodoro (25m)</button>
+                        <button class="mode-btn" data-time="300" data-mode="shortBreak">Short Break (5m)</button>
+                        <button class="mode-btn" data-time="900" data-mode="longBreak">Long Break (15m)</button>
+                    </div>
+
+                    <div class="timer-display" id="timerDisplay">25:00</div>
+
+                    <div class="timer-controls">
+                        <button class="btn" id="timerStartBtn"><i class="fa-solid fa-play"></i> Start</button>
+                        <button class="btn btn-secondary" id="timerResetBtn"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title" style="margin-bottom: 1rem;"><i class="fa-solid fa-lightbulb"></i> Focus Tips</div>
+                    <p class="text-muted" style="line-height: 1.6;">
+                        During a Pomodoro session, eliminate all distractions (close extra tabs, put your phone on silent). When the timer rings, step away from your screen, stretch, or hydrate during your break to maintain peak cognitive energy throughout the day.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 2. TASK MANAGER TAB -->
+            <div id="tasks" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fa-solid fa-list-check"></i> Daily Tasks & Priorities</div>
+                        <button class="btn btn-secondary" id="clearCompletedBtn" style="padding: 0.5rem 1rem; font-size: 0.85rem;"><i class="fa-solid fa-trash-can"></i> Clear Completed</button>
+                    </div>
+
+                    <div class="task-input-group">
+                        <input type="text" id="taskInput" placeholder="What needs to be done today? (Press Enter)" />
+                        <button class="btn" id="addTaskBtn"><i class="fa-solid fa-plus"></i> Add Task</button>
+                    </div>
+
+                    <div class="task-list" id="taskList">
+                        <!-- Tasks dynamically populated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. NOTES & SCRATCHPAD TAB -->
+            <div id="notes" class="tab-content">
+                <div class="card" style="padding: 1.5rem;">
+                    <div class="card-header" style="margin-bottom: 1rem;">
+                        <div class="card-title"><i class="fa-solid fa-note-sticky"></i> Quick Notes & Scratchpad</div>
+                        <button class="btn" id="newNoteBtn" style="padding: 0.5rem 1rem; font-size: 0.85rem;"><i class="fa-solid fa-plus"></i> New Note</button>
+                    </div>
+
+                    <div class="notes-container">
+                        <div class="notes-sidebar">
+                            <div class="nav-section-title">Your Notes</div>
+                            <div class="note-list" id="noteList">
+                                <!-- Notes populated here -->
+                            </div>
+                        </div>
+                        <div class="note-editor">
+                            <input type="text" id="noteTitleInput" class="note-title-input" placeholder="Note Title..." />
+                            <textarea id="noteBodyInput" class="note-body-textarea" placeholder="Type your thoughts, code snippets, or markdown here... (Auto-saved)"></textarea>
+                            <div style="display: flex; justify-content: flex-end;">
+                                <button class="btn btn-danger" id="deleteNoteBtn" style="padding: 0.5rem 1rem; font-size: 0.85rem;"><i class="fa-solid fa-trash"></i> Delete Note</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. AMBIENT SOUND GENERATOR TAB -->
+            <div id="ambient" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fa-solid fa-headphones"></i> Ambient Focus Soundscape</div>
+                        <div class="text-muted" style="font-size: 0.9rem;">Procedural white/pink/brown noise generator for deep flow state</div>
+                    </div>
+
+                    <div class="sound-grid">
+                        <!-- White Noise -->
+                        <div class="sound-card" data-sound="white">
+                            <div class="sound-icon"><i class="fa-solid fa-wind"></i></div>
+                            <div class="sound-name">White Noise</div>
+                            <button class="sound-toggle-btn"><i class="fa-solid fa-play"></i></button>
+                            <input type="range" min="0" max="1" step="0.01" value="0.5" class="sound-slider">
+                        </div>
+
+                        <!-- Pink Noise -->
+                        <div class="sound-card" data-sound="pink">
+                            <div class="sound-icon"><i class="fa-solid fa-water"></i></div>
+                            <div class="sound-name">Pink Noise (Rain)</div>
+                            <button class="sound-toggle-btn"><i class="fa-solid fa-play"></i></button>
+                            <input type="range" min="0" max="1" step="0.01" value="0.5" class="sound-slider">
+                        </div>
+
+                        <!-- Brown Noise -->
+                        <div class="sound-card" data-sound="brown">
+                            <div class="sound-icon"><i class="fa-solid fa-cloud-showers-heavy"></i></div>
+                            <div class="sound-name">Brown Noise (Deep Storm)</div>
+                            <button class="sound-toggle-btn"><i class="fa-solid fa-play"></i></button>
+                            <input type="range" min="0" max="1" step="0.01" value="0.5" class="sound-slider">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. QUICK UTILITIES TAB -->
+            <div id="utilities" class="tab-content">
+                <div class="tools-grid">
+                    <!-- Word & Character Counter -->
+                    <div class="tool-box">
+                        <h3><i class="fa-solid fa-file-lines"></i> Text Counter</h3>
+                        <textarea id="counterText" rows="5" placeholder="Type or paste text here..."></textarea>
+                        <div class="char-counter-stats">
+                            <span id="charCount">Characters: 0</span>
+                            <span id="wordCount">Words: 0</span>
+                            <span id="lineCount">Lines: 0</span>
+                        </div>
+                    </div>
+
+                    <!-- Password Generator -->
+                    <div class="tool-box">
+                        <h3><i class="fa-solid fa-key"></i> Secure Pass Generator</h3>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" id="generatedPassword" readonly style="font-family: 'JetBrains Mono', monospace;" />
+                            <button class="btn" id="copyPasswordBtn" style="padding: 0 1rem;"><i class="fa-solid fa-copy"></i></button>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-top: 0.5rem;">
+                            <span>Length: <strong id="passLengthVal">16</strong></span>
+                            <input type="range" id="passLengthRange" min="8" max="32" value="16" style="width: 60%; accent-color: var(--accent);">
+                        </div>
+                        <button class="btn btn-secondary" id="generatePassBtn" style="width: 100%; justify-content: center; margin-top: 0.5rem;">Generate Password</button>
+                    </div>
+
+                    <!-- Quick JSON Formatter -->
+                    <div class="tool-box" style="grid-column: 1 / -1;">
+                        <h3><i class="fa-solid fa-code"></i> JSON Validator & Formatter</h3>
+                        <textarea id="jsonInput" rows="5" placeholder="Paste JSON here..."></textarea>
+                        <div style="display: flex; gap: 1rem;">
+                            <button class="btn" id="formatJsonBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> Format / Pretty Print</button>
+                            <button class="btn btn-secondary" id="clearJsonBtn">Clear</button>
+                        </div>
+                        <div id="jsonOutputStatus" style="font-size: 0.85rem; font-family: 'JetBrains Mono', monospace; color: var(--text-muted);"></div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        /* --- STATE & LOCAL STORAGE --- */
+        let state = {
+            theme: localStorage.getItem('focusforge_theme') || 'dark',
+            activeTab: 'timer',
+            sessionsCompleted: parseInt(localStorage.getItem('focusforge_sessions') || '0'),
+
+            // Timer state
+            timer: {
+                timeLeft: 1500,
+                isRunning: false,
+                duration: 1500,
+                mode: 'pomodoro',
+                timerId: null
+            },
+
+            // Tasks state
+            tasks: JSON.parse(localStorage.getItem('focusforge_tasks') || '[]'),
+
+            // Notes state
+            notes: JSON.parse(localStorage.getItem('focusforge_notes') || '[{"id":1,"title":"Welcome Note 👋","body":"Welcome to FocusForge! Use this scratchpad to jot down quick thoughts, todos, or code snippets. Your data is saved locally in your browser."}]'),
+            activeNoteId: 1,
+
+            // Ambient sound state
+            audioContext: null,
+            activeSounds: {}
+        };
+
+        // DOM Elements
+        const body = document.body;
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const navItems = document.querySelectorAll('.nav-item');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const sessionCountEl = document.getElementById('sessionCount');
+        const taskStatsCountEl = document.getElementById('taskStatsCount');
+
+        // Initialize Theme
+        function setTheme(theme) {
+            body.setAttribute('data-theme', theme);
+            state.theme = theme;
+            localStorage.setItem('focusforge_theme', theme);
+            themeIcon.className = theme === 'dark' ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+        }
+        setTheme(state.theme);
+
+        themeToggleBtn.addEventListener('click', () => {
+            setTheme(state.theme === 'dark' ? 'light' : 'dark');
+        });
+
+        // Navigation Switcher
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetTab = item.getAttribute('data-tab');
+
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+
+                tabContents.forEach(tab => tab.classList.remove('active'));
+                document.getElementById(targetTab).classList.add('active');
+                state.activeTab = targetTab;
+            });
+        });
+
+        // Update Stats Counters
+        function updateStats() {
+            sessionCountEl.textContent = state.sessionsCompleted;
+            const activeCount = state.tasks.filter(t => !t.completed).length;
+            taskStatsCountEl.textContent = activeCount;
+        }
+        updateStats();
+
+
+        /* --- 1. POMODORO TIMER LOGIC --- */
+        const timerDisplay = document.getElementById('timerDisplay');
+        const timerStartBtn = document.getElementById('timerStartBtn');
+        const timerResetBtn = document.getElementById('timerResetBtn');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            timerDisplay.textContent = formatTime(state.timer.timeLeft);
+            document.title = `(${formatTime(state.timer.timeLeft)}) FocusForge`;
+        }
+
+        function startTimer() {
+            if (state.timer.isRunning) {
+                // Pause
+                clearInterval(state.timer.timerId);
+                state.timer.isRunning = false;
+                timerStartBtn.innerHTML = '<i class="fa-solid fa-play"></i> Start';
+                timerStartBtn.classList.remove('btn-danger');
+                document.title = 'FocusForge — Productivity Hub';
+            } else {
+                // Start
+                state.timer.isRunning = true;
+                timerStartBtn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
+                timerStartBtn.classList.add('btn-danger');
+
+                state.timer.timerId = setInterval(() => {
+                    if (state.timer.timeLeft > 0) {
+                        state.timer.timeLeft--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(state.timer.timerId);
+                        state.timer.isRunning = false;
+                        timerStartBtn.innerHTML = '<i class="fa-solid fa-play"></i> Start';
+                        timerStartBtn.classList.remove('btn-danger');
+                        document.title = 'FocusForge — Productivity Hub';
+
+                        if (state.timer.mode === 'pomodoro') {
+                            state.sessionsCompleted++;
+                            localStorage.setItem('focusforge_sessions', state.sessionsCompleted);
+                            updateStats();
+                            alert('Pomodoro session completed! Take a well-deserved break.');
+                        } else {
+                            alert('Break finished! Ready to focus again?');
+                        }
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(state.timer.timerId);
+            state.timer.isRunning = false;
+            state.timer.timeLeft = state.timer.duration;
+            timerStartBtn.innerHTML = '<i class="fa-solid fa-play"></i> Start';
+            timerStartBtn.classList.remove('btn-danger');
+            updateTimerDisplay();
+            document.title = 'FocusForge — Productivity Hub';
+        }
+
+        timerStartBtn.addEventListener('click', startTimer);
+        timerResetBtn.addEventListener('click', resetTimer);
+
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const time = parseInt(btn.getAttribute('data-time'));
+                const mode = btn.getAttribute('data-mode');
+
+                state.timer.duration = time;
+                state.timer.timeLeft = time;
+                state.timer.mode = mode;
+                resetTimer();
+            });
+        });
+        updateTimerDisplay();
+
+
+        /* --- 2. TASK MANAGER LOGIC --- */
+        const taskInput = document.getElementById('taskInput');
+        const addTaskBtn = document.getElementById('addTaskBtn');
+        const taskList = document.getElementById('taskList');
+        const clearCompletedBtn = document.getElementById('clearCompletedBtn');
+
+        function renderTasks() {
+            taskList.innerHTML = '';
+            if (state.tasks.length === 0) {
+                taskList.innerHTML = `<div style="text-align: center; color: var(--text-muted); padding: 2rem;">No tasks yet. Add one above to get started!</div>`;
+                updateStats();
+                return;
+            }
+
+            state.tasks.forEach((task, index) => {
+                const item = document.createElement('div');
+                item.className = `task-item ${task.completed ? 'completed' : ''}`;
+                item.innerHTML = `
+                    <div class="task-left">
+                        <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} data-index="${index}">
+                        <span class="task-text">${escapeHTML(task.text)}</span>
+                    </div>
+                    <div class="task-actions">
+                        <button class="btn btn-secondary" style="padding: 0.4rem 0.6rem; font-size: 0.8rem;" data-delete="${index}"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+                taskList.appendChild(item);
+            });
+
+            localStorage.setItem('focusforge_tasks', JSON.stringify(state.tasks));
+            updateStats();
+        }
+
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (!text) return;
+            state.tasks.unshift({ text, completed: false });
+            taskInput.value = '';
+            renderTasks();
+        }
+
+        addTaskBtn.addEventListener('click', addTask);
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+
+        taskList.addEventListener('click', (e) => {
+            if (e.target.classList.contains('task-checkbox')) {
+                const index = e.target.getAttribute('data-index');
+                state.tasks[index].completed = e.target.checked;
+                renderTasks();
+            }
+            const deleteBtn = e.target.closest('[data-delete]');
+            if (deleteBtn) {
+                const index = deleteBtn.getAttribute('data-delete');
+                state.tasks.splice(index, 1);
+                renderTasks();
+            }
+        });
+
+        clearCompletedBtn.addEventListener('click', () => {
+            state.tasks = state.tasks.filter(t => !t.completed);
+            renderTasks();
+        });
+
+        renderTasks();
+
+
+        /* --- 3. NOTES & SCRATCHPAD LOGIC --- */
+        const noteList = document.getElementById('noteList');
+        const noteTitleInput = document.getElementById('noteTitleInput');
+        const noteBodyInput = document.getElementById('noteBodyInput');
+        const newNoteBtn = document.getElementById('newNoteBtn');
+        const deleteNoteBtn = document.getElementById('deleteNoteBtn');
+
+        function renderNotesList() {
+            noteList.innerHTML = '';
+            state.notes.forEach(note => {
+                const item = document.createElement('div');
+                item.className = `note-card-item ${note.id === state.activeNoteId ? 'active' : ''}`;
+                item.innerHTML = `
+                    <div class="note-card-title">${escapeHTML(note.title || 'Untitled Note')}</div>
+                    <div class="note-card-preview">${escapeHTML(note.body || 'No additional text')}</div>
+                `;
+                item.addEventListener('click', () => {
+                    state.activeNoteId = note.id;
+                    loadActiveNote();
+                    renderNotesList();
+                });
+                noteList.appendChild(item);
+            });
+            localStorage.setItem('focusforge_notes', JSON.stringify(state.notes));
+        }
+
+        function loadActiveNote() {
+            const note = state.notes.find(n => n.id === state.activeNoteId);
+            if (note) {
+                noteTitleInput.value = note.title;
+                noteBodyInput.value = note.body;
+            }
+        }
+
+        noteTitleInput.addEventListener('input', () => {
+            const note = state.notes.find(n => n.id === state.activeNoteId);
+            if (note) {
+                note.title = noteTitleInput.value;
+                renderNotesList();
+            }
+        });
+
+        noteBodyInput.addEventListener('input', () => {
+            const note = state.notes.find(n => n.id === state.activeNoteId);
+            if (note) {
+                note.body = noteBodyInput.value;
+                renderNotesList();
+            }
+        });
+
+        newNoteBtn.addEventListener('click', () => {
+            const newId = Date.now();
+            state.notes.unshift({ id: newId, title: 'New Note', body: '' });
+            state.activeNoteId = newId;
+            loadActiveNote();
+            renderNotesList();
+        });
+
+        deleteNoteBtn.addEventListener('click', () => {
+            if (state.notes.length <= 1) {
+                alert('You must keep at least one note!');
+                return;
+            }
+            state.notes = state.notes.filter(n => n.id !== state.activeNoteId);
+            state.activeNoteId = state.notes[0].id;
+            loadActiveNote();
+            renderNotesList();
+        });
+
+        renderNotesList();
+        loadActiveNote();
+
+
+        /* --- 4. AMBIENT SOUND GENERATOR LOGIC (Web Audio API) --- */
+        const soundCards = document.querySelectorAll('.sound-card');
+
+        function getAudioContext() {
+            if (!state.audioContext) {
+                state.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (state.audioContext.state === 'suspended') {
+                state.audioContext.resume();
+            }
+            return state.audioContext;
+        }
+
+        // Create Procedural Noise Buffer
+        function createNoiseBuffer(ctx, type) {
+            const bufferSize = ctx.sampleRate * 2;
+            const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+
+            if (type === 'white') {
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+            } else if (type === 'pink') {
+                let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99886 * b0 + white * 0.0555179;
+                    b1 = 0.99332 * b1 + white * 0.0750759;
+                    b2 = 0.96900 * b2 + white * 0.1538520;
+                    b3 = 0.86650 * b3 + white * 0.3104856;
+                    b4 = 0.55000 * b4 + white * 0.5329522;
+                    b5 = -0.7616 * b5 - white * 0.0168980;
+                    data[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+                    data[i] *= 0.11;
+                    b6 = white * 0.115926;
+                }
+            } else if (type === 'brown') {
+                let lastOut = 0.0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    data[i] = (lastOut + (0.02 * white)) / 1.02;
+                    lastOut = data[i];
+                    data[i] *= 3.5; // gain correction
+                }
+            }
+            return buffer;
+        }
+
+        soundCards.forEach(card => {
+            const soundType = card.getAttribute('data-sound');
+            const toggleBtn = card.querySelector('.sound-toggle-btn');
+            const slider = card.querySelector('.sound-slider');
+
+            toggleBtn.addEventListener('click', () => {
+                const ctx = getAudioContext();
+
+                if (state.activeSounds[soundType]) {
+                    // Stop sound
+                    state.activeSounds[soundType].source.stop();
+                    state.activeSounds[soundType].source.disconnect();
+                    state.activeSounds[soundType] = null;
+                    card.classList.remove('playing');
+                    toggleBtn.innerHTML = '<i class="fa-solid fa-play"></i>';
+                } else {
+                    // Start sound
+                    const buffer = createNoiseBuffer(ctx, soundType);
+                    const source = ctx.createBufferSource();
+                    source.buffer = buffer;
+                    source.loop = true;
+
+                    const gainNode = ctx.createGain();
+                    gainNode.gain.value = parseFloat(slider.value);
+
+                    source.connect(gainNode);
+                    gainNode.connect(ctx.destination);
+                    source.start();
+
+                    state.activeSounds[soundType] = { source, gainNode };
+                    card.classList.add('playing');
+                    toggleBtn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+                }
+            });
+
+            slider.addEventListener('input', () => {
+                if (state.activeSounds[soundType]) {
+                    state.activeSounds[soundType].gainNode.gain.value = parseFloat(slider.value);
+                }
+            });
+        });
+
+
+        /* --- 5. UTILITIES LOGIC --- */
+        // Text Counter
+        const counterText = document.getElementById('counterText');
+        const charCount = document.getElementById('charCount');
+        const wordCount = document.getElementById('wordCount');
+        const lineCount = document.getElementById('lineCount');
+
+        counterText.addEventListener('input', () => {
+            const val = counterText.value;
+            charCount.textContent = `Characters: ${val.length}`;
+            const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+            wordCount.textContent = `Words: ${words}`;
+            const lines = val ? val.split('\n').length : 0;
+            lineCount.textContent = `Lines: ${lines}`;
+        });
+
+        // Password Generator
+        const generatedPassword = document.getElementById('generatedPassword');
+        const passLengthRange = document.getElementById('passLengthRange');
+        const passLengthVal = document.getElementById('passLengthVal');
+        const generatePassBtn = document.getElementById('generatePassBtn');
+        const copyPasswordBtn = document.getElementById('copyPasswordBtn');
+
+        passLengthRange.addEventListener('input', () => {
+            passLengthVal.textContent = passLengthRange.value;
+        });
+
+        function generatePassword() {
+            const length = parseInt(passLengthRange.value);
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&*-_!+?';
+            let pass = '';
+            for (let i = 0; i < length; i++) {
+                pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            generatedPassword.value = pass;
+        }
+
+        generatePassBtn.addEventListener('click', generatePassword);
+        generatePassword();
+
+        copyPasswordBtn.addEventListener('click', () => {
+            if (!generatedPassword.value) return;
+            navigator.clipboard.writeText(generatedPassword.value);
+            copyPasswordBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+            setTimeout(() => { copyPasswordBtn.innerHTML = '<i class="fa-solid fa-copy"></i>'; }, 1500);
+        });
+
+        // JSON Formatter
+        const jsonInput = document.getElementById('jsonInput');
+        const formatJsonBtn = document.getElementById('formatJsonBtn');
+        const clearJsonBtn = document.getElementById('clearJsonBtn');
+        const jsonOutputStatus = document.getElementById('jsonOutputStatus');
+
+        formatJsonBtn.addEventListener('click', () => {
+            try {
+                const parsed = JSON.parse(jsonInput.value);
+                jsonInput.value = JSON.stringify(parsed, null, 2);
+                jsonOutputStatus.textContent = 'Status: Valid JSON formatted successfully ✓';
+                jsonOutputStatus.style.color = 'var(--success)';
+            } catch (err) {
+                jsonOutputStatus.textContent = `Error: ${err.message}`;
+                jsonOutputStatus.style.color = 'var(--danger)';
+            }
+        });
+
+        clearJsonBtn.addEventListener('click', () => {
+            jsonInput.value = '';
+            jsonOutputStatus.textContent = '';
+        });
+
+        // Helper escape HTML
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g,
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+    </script>
+</body>
+</html>
